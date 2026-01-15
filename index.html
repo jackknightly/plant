@@ -1,0 +1,200 @@
+import React, { useState, useEffect } from 'react';
+import { Leaf, Wind, Droplets, Sun, Activity, BookOpen } from 'lucide-react';
+
+const PlantPoetryInterface = () => {
+  const [plantState, setPlantState] = useState({
+    moisture: 65,
+    light: 80,
+    stress: 10,
+    activity: 'Photosynthesizing'
+  });
+
+  const [currentPoem, setCurrentPoem] = useState({
+    chinese: "空山新雨后，天气晚来秋。",
+    romanian: "După ploaia proaspătă pe muntele gol, vine toamna serii.",
+    english: "After fresh rain on the empty mountain, comes the evening autumn.",
+    era: "Tang Dynasty"
+  });
+
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  // Simulate live bio-data changes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPlantState(prev => ({
+        moisture: Math.max(0, Math.min(100, prev.moisture + (Math.random() * 4 - 2))),
+        light: Math.max(0, Math.min(100, prev.light + (Math.random() * 4 - 2))),
+        stress: Math.max(0, Math.min(100, prev.stress + (Math.random() * 6 - 3))),
+        activity: prev.stress > 50 ? 'Defensive Signaling' : 'Photosynthesizing'
+      }));
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const generateNewPoem = () => {
+    setIsGenerating(true);
+    
+    // Simulate AI processing delay
+    setTimeout(() => {
+      const moods = [
+        {
+          chinese: "众鸟高飞尽，孤云独去闲。",
+          romanian: "Păsările au zburat departe, un nor singuratic plutește leneș.",
+          english: "The birds have flown away, a solitary cloud drifts idly by.",
+          era: "Li Bai (701–762)"
+        },
+        {
+          chinese: "春眠不觉晓，处处闻啼鸟。",
+          romanian: "În somnul de primăvară nu simt zorii, aud păsări cântând peste tot.",
+          english: "In spring slumber I am unaware of dawn, hearing birds everywhere.",
+          era: "Meng Haoran (689–740)"
+        },
+        {
+          chinese: "采菊东篱下，悠然见南山。",
+          romanian: "Culeg crizanteme sub gardul de est, și privesc liniștit spre Muntele de Sud.",
+          english: "Picking chrysanthemums beneath the eastern fence, I gaze leisurely at the Southern Mountain.",
+          era: "Tao Yuanming (365–427)"
+        }
+      ];
+      
+      // Select based on "stress" level (simplified logic)
+      const selected = moods[Math.floor(Math.random() * moods.length)];
+      setCurrentPoem(selected);
+      setIsGenerating(false);
+    }, 1500);
+  };
+
+  return (
+    <div className="w-full max-w-4xl mx-auto p-6 bg-stone-50 rounded-xl shadow-2xl border border-stone-200 font-serif">
+      {/* Header */}
+      <div className="mb-8 text-center border-b-2 border-stone-800 pb-4">
+        <h1 className="text-3xl font-bold text-stone-900 tracking-widest uppercase mb-2">
+          The Sentient Scholar
+        </h1>
+        <p className="text-stone-600 italic">
+          Translating Chlorophyll into Verse: A Romanian-Hong Kong Collaboration
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        {/* Left Column: Bio-Data Visualization */}
+        <div className="bg-white p-6 rounded-lg shadow-inner border border-stone-100">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold text-emerald-800 flex items-center gap-2">
+              <Activity className="w-5 h-5" />
+              Live Bio-Signals
+            </h2>
+            <span className="text-xs font-mono text-stone-400 animate-pulse">
+              RECEIVING DATA...
+            </span>
+          </div>
+
+          <div className="space-y-6">
+            {/* Moisture */}
+            <div>
+              <div className="flex justify-between text-sm mb-1 text-stone-600">
+                <span className="flex items-center gap-2"><Droplets className="w-4 h-4" /> Soil Moisture</span>
+                <span>{plantState.moisture.toFixed(1)}%</span>
+              </div>
+              <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-blue-400 transition-all duration-1000"
+                  style={{ width: `${plantState.moisture}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Light */}
+            <div>
+              <div className="flex justify-between text-sm mb-1 text-stone-600">
+                <span className="flex items-center gap-2"><Sun className="w-4 h-4" /> Light Absorption</span>
+                <span>{plantState.light.toFixed(1)} lux</span>
+              </div>
+              <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-amber-400 transition-all duration-1000"
+                  style={{ width: `${plantState.light}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Stress/Wind */}
+            <div>
+              <div className="flex justify-between text-sm mb-1 text-stone-600">
+                <span className="flex items-center gap-2"><Wind className="w-4 h-4" /> Environmental Stress</span>
+                <span className={plantState.stress > 50 ? "text-red-500 font-bold" : "text-emerald-600"}>
+                  {plantState.stress.toFixed(1)}%
+                </span>
+              </div>
+              <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-1000 ${plantState.stress > 50 ? 'bg-red-400' : 'bg-emerald-400'}`}
+                  style={{ width: `${plantState.stress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 p-4 bg-stone-100 rounded text-center">
+            <p className="text-xs uppercase tracking-wide text-stone-500 mb-1">Current State</p>
+            <p className="text-lg font-medium text-stone-800 flex items-center justify-center gap-2">
+              <Leaf className={`w-5 h-5 ${plantState.stress > 50 ? 'text-red-500' : 'text-emerald-600'}`} />
+              {plantState.activity}
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: AI Interpretation */}
+        <div className="flex flex-col justify-between">
+          <div className="bg-stone-900 text-stone-100 p-8 rounded-lg shadow-lg relative overflow-hidden min-h-[300px] flex flex-col justify-center">
+            
+            {/* Background Texture Effect */}
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <BookOpen size={120} />
+            </div>
+
+            {isGenerating ? (
+              <div className="flex flex-col items-center justify-center h-full space-y-4">
+                <div className="w-8 h-8 border-4 border-stone-500 border-t-stone-100 rounded-full animate-spin"></div>
+                <p className="text-sm font-mono text-stone-400">Consulting the Ancients...</p>
+              </div>
+            ) : (
+              <div className="space-y-6 relative z-10">
+                <div className="border-l-4 border-red-800 pl-4">
+                  <p className="text-3xl font-serif mb-2 text-stone-50">{currentPoem.chinese}</p>
+                  <p className="text-xs text-stone-400 uppercase tracking-wider">{currentPoem.era}</p>
+                </div>
+                
+                <div className="space-y-2">
+                  <p className="text-lg font-medium text-emerald-200 italic">
+                    "{currentPoem.romanian}"
+                  </p>
+                  <p className="text-sm text-stone-400">
+                    {currentPoem.english}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button 
+            onClick={generateNewPoem}
+            className="mt-6 w-full py-4 bg-stone-800 hover:bg-stone-700 text-white rounded-lg transition-colors flex items-center justify-center gap-3 shadow-md group"
+          >
+            <Leaf className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+            <span>Provoke Response from Plant</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="mt-8 pt-6 border-t border-stone-200 text-center text-xs text-stone-400 flex justify-between px-4">
+        <span>System: Bio-Semantic Translator v2.4</span>
+        <span>Connected: Ficus microcarpa (Banyan)</span>
+      </div>
+    </div>
+  );
+};
+
+export default PlantPoetryInterface;
